@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { trackEvent } from "@/lib/trackEvent";
 
 // Turns fetchWithAvailabilityConfirm's "ask the dispatcher" step into the
 // app's own ConfirmDialog instead of a native confirm() popup, while
@@ -24,6 +25,9 @@ export function useAvailabilityConfirmDialog() {
   }, []);
 
   function settle(result: boolean) {
+    // Every "already booked" warning in the app comes through here — the
+    // answer is the double-booking-caught signal on the admin Metrics page.
+    trackEvent("availability_warning", { outcome: result ? "assigned_anyway" : "declined" });
     setMessage(null);
     resolveRef.current?.(result);
     resolveRef.current = null;

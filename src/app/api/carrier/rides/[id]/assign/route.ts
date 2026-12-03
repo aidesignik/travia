@@ -8,6 +8,7 @@ import { estimateRouteDistance } from "@/lib/tripDistance";
 import { regenerateRideDocuments } from "@/lib/documents/regenerate";
 import { STOPS_INCLUDE, splitLegs } from "@/lib/rideStopsShape";
 import { resolveReturnLeg } from "@/lib/rideReturnLeg";
+import { track } from "@/lib/analytics";
 
 // Assigns (or reassigns) a vehicle and/or driver to a ride — either one
 // alone is fine, since the calendar's drag-and-drop assigns one resource at
@@ -136,5 +137,10 @@ export async function POST(
 
   await regenerateRideDocuments(updated.id);
 
+  track(
+    "ride_assigned",
+    { carrierId: carrier.id, userId: session.user.id },
+    { via: data.via, vehicle: Boolean(data.vehicleId), driver: Boolean(data.driverId) },
+  );
   return NextResponse.json({ ride: updated });
 }

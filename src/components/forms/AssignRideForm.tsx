@@ -61,6 +61,7 @@ export function AssignRideForm({
         driverId,
         distanceKm: distanceKm ? Number(distanceKm) : undefined,
         price: Number(price || suggested || 0) || undefined,
+        via: "request_offer",
       },
       (start, end) => t("carrier.calendar.availabilityWarning", { start, end }),
       confirmAvailability,

@@ -647,7 +647,11 @@
         "notCreated": "Još nije kreirana",
         "date": "Datum",
         "noVehicle": "Vozilo nije dodeljeno",
-        "noDriver": "Vozač nije dodeljen"
+        "noDriver": "Vozač nije dodeljen",
+        "feedbackPrompt": "Da li je nacrt tačan?",
+        "feedbackUp": "Da, tačan je",
+        "feedbackDown": "Ne, trebalo ga je menjati",
+        "feedbackThanks": "Hvala — to pomaže da poboljšamo asistenta."
       },
       "pin": "Zakači sa strane",
       "unpin": "Otkači",
@@ -893,6 +897,61 @@
       "APPROVED": "Odobreno",
       "REJECTED": "Odbijeno",
       "SUSPENDED": "Suspendovano"
+    },
+    "nav": {
+      "carriers": "Prevoznici",
+      "metrics": "Metrike"
+    },
+    "metrics": {
+      "title": "Metrike proizvoda",
+      "subtitle": "Nedelje traju od ponedeljka do nedelje (UTC). Sa malo kompanija, čitajte redove, ne procente.",
+      "trackingSince": "Detaljno praćenje od {date}.",
+      "trackingNotStarted": "Detaljno praćenje počinje prvom posetom nakon ovog izdanja; vožnje, podešavanje i poslata dokumenta uključuju i raniju istoriju.",
+      "previousWeek": "Prethodna nedelja",
+      "nextWeek": "Sledeća nedelja",
+      "thisWeek": "Ova nedelja",
+      "cards": {
+        "activeCompanies": "Aktivne kompanije",
+        "activeCompaniesSub": "od {total} odobrenih",
+        "ridesCreated": "Kreirane vožnje",
+        "ridesCreatedSub": "{assigned} sa dodeljenim vozilom i vozačem",
+        "doubleBookings": "Sprečena dupla zauzeća",
+        "doubleBookingsSub": "{overridden, plural, one {# upozorenje zanemareno} few {# upozorenja zanemarena} other {# upozorenja zanemareno}}",
+        "documentsEmailed": "Poslata dokumenta",
+        "documentsEmailedSub": "{renewed, plural, one {# istekli dokument obnovljen} few {# istekla dokumenta obnovljena} other {# isteklih dokumenata obnovljeno}}"
+      },
+      "companiesTitle": "Kompanije ove nedelje",
+      "columns": {
+        "company": "Kompanija",
+        "activeDays": "Aktivni dani",
+        "rides": "Kreirane vožnje",
+        "assigned": "Dodeljene",
+        "caught": "Sprečena dupla zauzeća",
+        "messages": "Poruke vozačima",
+        "emailed": "Poslata dokumenta",
+        "renewed": "Obnovljena dokumenta",
+        "lastActive": "Poslednja aktivnost"
+      },
+      "activated": "Aktivirana",
+      "notActivated": "Nije aktivirana",
+      "activatedHint": "U prvih 7 dana: vozilo, vozač i 3+ vožnje",
+      "joined": "Pridružena {date}",
+      "never": "—",
+      "trendTitle": "Poslednjih 8 nedelja",
+      "trendHint": "Kreirane vožnje · aktivni dani, po nedelji. Tamnije znači više vožnji.",
+      "formTitle": "Obrazac nove vožnje",
+      "formCreated": "Kreirano",
+      "formAbandoned": "Odustato",
+      "formMedian": "Srednje vreme kreiranja",
+      "seconds": "{count} s",
+      "assistantTitle": "AI asistent",
+      "assistantMessages": "Poruke",
+      "assistantDrafts": "Prikazani nacrti",
+      "assistantConfirmed": "Potvrđeno bez izmena",
+      "assistantEdited": "Otvoreno u obrascu",
+      "assistantRating": "Tačno / trebalo menjati",
+      "noCompanies": "Još nema odobrenih kompanija.",
+      "privacy": "Događaji čuvaju samo ID-jeve i kratke oznake, nikad imena, adrese ni brojeve telefona."
     }
   },
   "landing": {

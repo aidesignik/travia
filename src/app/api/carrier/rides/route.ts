@@ -6,6 +6,7 @@ import { suggestPrice } from "@/lib/pricing";
 import { checkAvailability, effectiveRideEnd } from "@/lib/availability";
 import { estimateRouteDistance } from "@/lib/tripDistance";
 import { returnLegScalars } from "@/lib/rideReturnLeg";
+import { track } from "@/lib/analytics";
 
 export async function POST(request: Request) {
   const { session, error } = await requireApiRole("CARRIER");
@@ -125,5 +126,6 @@ export async function POST(request: Request) {
     },
   });
 
+  track("ride_created", { carrierId: carrier.id, userId: session.user.id }, { source: "booking_page" });
   return NextResponse.json({ booking: ride }, { status: 201 });
 }

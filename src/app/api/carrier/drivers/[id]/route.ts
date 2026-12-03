@@ -3,6 +3,7 @@ import { requireApiRole } from "@/auth/api";
 import { prisma } from "@/lib/prisma";
 import { driverSchema } from "@/lib/validation/driver.schema";
 import { remove as removeDocFile } from "@/lib/uploads/driverDocStorage";
+import { trackExpiryChanges } from "@/lib/analytics";
 
 const DOC_URL_FIELDS = [
   "idCardFrontUrl",
@@ -79,6 +80,12 @@ export async function PATCH(
   });
 
   await removeOrphanedDocs(existing, driver);
+  trackExpiryChanges({ carrierId: existing.carrierId, userId: session.user.id }, [
+    { doc: "idCard", before: existing.idCardExpiry, after: driver.idCardExpiry },
+    { doc: "license", before: existing.licenseExpiry, after: driver.licenseExpiry },
+    { doc: "cpc", before: existing.cpcExpiry, after: driver.cpcExpiry },
+    { doc: "medicalCert", before: existing.medicalCertExpiry, after: driver.medicalCertExpiry },
+  ]);
   return NextResponse.json({ driver });
 }
 

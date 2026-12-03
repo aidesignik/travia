@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cityLocationSchema } from "./request.schema";
+import { RIDE_SOURCES } from "@/lib/analyticsEvents";
 
 // The calendar's "+ New Ride" quick-create form — client + trip details
 // only, no vehicle/driver/price. Lands in the carrier's own unassigned
@@ -11,6 +12,8 @@ export const quickRideSchema = z
     // (a corrected email, a new phone number) update that client's own
     // record instead of being discarded or creating a disconnected one.
     clientId: z.string().min(1).optional(),
+    // Analytics only: how the ride was started (see lib/analyticsEvents).
+    source: z.enum(RIDE_SOURCES).default("form"),
     clientCompanyName: z.string().optional(),
     clientName: z.string().min(1),
     clientEmail: z.string().email(),

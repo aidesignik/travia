@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { vehicleSchema } from "@/lib/validation/vehicle.schema";
 import { remove as removePhotoFile } from "@/lib/uploads/vehiclePhotoStorage";
 import { remove as removeDocFile } from "@/lib/uploads/vehicleDocStorage";
+import { trackExpiryChanges } from "@/lib/analytics";
+import { vehicleInspectionExpiry, vehicleRegistrationExpiry } from "@/lib/expiryStatus";
 
 const PHOTO_ROUTE_PREFIX = "/api/carrier/vehicle-photos/";
 const DOC_ROUTE_PREFIX = "/api/carrier/vehicle-docs/";
@@ -61,6 +63,18 @@ export async function PATCH(
   }
 
   const vehicle = await prisma.vehicle.update({ where: { id }, data: parsed.data });
+  trackExpiryChanges({ carrierId: existing.carrierId, userId: session.user.id }, [
+    {
+      doc: "registration",
+      before: vehicleRegistrationExpiry(existing.lastRegistrationDate),
+      after: vehicleRegistrationExpiry(vehicle.lastRegistrationDate),
+    },
+    {
+      doc: "inspection",
+      before: vehicleInspectionExpiry(existing.lastInspectionDate),
+      after: vehicleInspectionExpiry(vehicle.lastInspectionDate),
+    },
+  ]);
   await Promise.all([
     removeOrphanedFiles(existing.photos, vehicle.photos, PHOTO_ROUTE_PREFIX, removePhotoFile),
     removeOrphanedFiles(existing.documentUrls, vehicle.documentUrls, DOC_ROUTE_PREFIX, removeDocFile),

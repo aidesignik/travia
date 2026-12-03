@@ -7,6 +7,7 @@ import { buildStopsCreate, returnLegScalars, resolveReturnLeg } from "@/lib/ride
 import { suggestPrice } from "@/lib/pricing";
 import { estimateRouteDistance } from "@/lib/tripDistance";
 import { regenerateRideDocuments } from "@/lib/documents/regenerate";
+import { track } from "@/lib/analytics";
 
 // The calendar's "+ New Ride" button — creates a ride already claimed by
 // this carrier (so it shows in their own unassigned queue, not the
@@ -173,5 +174,6 @@ export async function POST(request: Request) {
     await regenerateRideDocuments(ride.id);
   }
 
+  track("ride_created", { carrierId: carrier.id, userId: session.user.id }, { source: data.source });
   return NextResponse.json({ ride }, { status: 201 });
 }

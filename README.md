@@ -122,6 +122,7 @@ Travia brings these workflows into a single system built around the ride:
 - Email/password and Google sign-in, password reset by email, rate-limited login
 - Company profile with logo, rate per km and fixed fee
 - Admin approval of new carrier accounts
+- Admin **Metrics** page: weekly activity per company, an 8-week trend, double-bookings caught, documents sent, expired documents renewed, and the New ride form and assistant funnels — from privacy-safe, first-party event tracking
 
 </td>
 </tr>

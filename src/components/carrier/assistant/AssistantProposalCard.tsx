@@ -2,13 +2,14 @@
 
 import { useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Bus, User, type LucideIcon } from "lucide-react";
+import { Bus, ThumbsDown, ThumbsUp, User, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { NewRideModal, type NewRideInitialValues } from "@/components/calendar/NewRideModal";
 import { fetchWithAvailabilityConfirm } from "@/lib/availabilityConfirm";
 import { useAvailabilityConfirmDialog } from "@/lib/useAvailabilityConfirmDialog";
 import { localDateTimeToISOString } from "@/lib/pickerDateFormat";
 import type { RideProposal } from "@/lib/assistant/tools";
+import { trackEvent } from "@/lib/trackEvent";
 
 // A local number as typed in chat ("064 123 4567") → "+381641234567", the
 // same shape the new-ride form sends; numbers already in +/00 form are kept.
@@ -67,6 +68,13 @@ export function AssistantProposalCard({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  // "Was this draft right?" — one answer per draft, for the assistant's
+  // quality signal on the admin Metrics page.
+  const [rating, setRating] = useState<"up" | "down" | null>(null);
+  function rate(value: "up" | "down") {
+    setRating(value);
+    trackEvent("assistant_feedback", { rating: value });
+  }
 
   const complete = proposal.missing.length === 0;
   const dateLabel = (local: string) =>
@@ -101,6 +109,7 @@ export function AssistantProposalCard({
       distanceKm: p.distanceKm ?? undefined,
       vehicleId: p.vehicle?.id,
       driverId: p.driver?.id,
+      source: "assistant",
     };
     const { response, declinedAvailability } = await fetchWithAvailabilityConfirm(
       "/api/carrier/rides/quick",
@@ -204,6 +213,34 @@ export function AssistantProposalCard({
 
         {!created && !complete ? <p className="text-[13px] font-medium text-[var(--ink-secondary)]">{t("missingHint")}</p> : null}
         {!created && error ? <p className="text-[13px] font-medium text-[var(--ink-destructive)]">{error}</p> : null}
+
+        <div className="flex min-h-7 items-center justify-between gap-3">
+          {rating ? (
+            <p className="text-[12px] text-[var(--ink-secondary)]">{t("feedbackThanks")}</p>
+          ) : (
+            <>
+              <p className="text-[12px] text-[var(--ink-secondary)]">{t("feedbackPrompt")}</p>
+              <div className="flex gap-1">
+                {(["up", "down"] as const).map((value) => {
+                  const Icon = value === "up" ? ThumbsUp : ThumbsDown;
+                  const label = value === "up" ? t("feedbackUp") : t("feedbackDown");
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => rate(value)}
+                      aria-label={label}
+                      title={label}
+                      className="flex h-7 w-7 items-center justify-center rounded-chip text-[var(--ink-muted)] transition-colors duration-[.12s] ease-out hover:bg-[var(--border-soft)] hover:text-[var(--ink-primary)]"
+                    >
+                      <Icon size={14} strokeWidth={1.9} aria-hidden />
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
       {created ? null : (
@@ -211,7 +248,13 @@ export function AssistantProposalCard({
           <Button className="flex-1" onClick={() => void create()} disabled={!complete || saving}>
             {saving ? t("creating") : t("create")}
           </Button>
-          <Button variant="secondary" onClick={() => setFormOpen(true)}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              trackEvent("assistant_draft_edited", {});
+              setFormOpen(true);
+            }}
+          >
             {t("openInForm")}
           </Button>
         </div>
@@ -220,6 +263,7 @@ export function AssistantProposalCard({
       {formOpen ? (
         <NewRideModal
           initialValues={toInitialValues(proposal)}
+          source="assistant_edited"
           onClose={() => setFormOpen(false)}
           onCreated={() => {
             setFormOpen(false);

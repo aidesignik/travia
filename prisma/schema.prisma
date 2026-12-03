@@ -434,3 +434,22 @@ model RateLimitBucket {
 
   @@id([key, windowStart])
 }
+
+// Product analytics: one row per tracked action — see src/lib/analytics.ts
+// for the event list. Stores IDs and small enum-like props only, never
+// names, addresses or phone numbers. Not linked by foreign keys, so
+// deleting a carrier or user never fails on (or is slowed by) its history.
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  name      String
+  carrierId String?
+  userId    String?
+  props     Json?
+  // Set for events counted once per period (active_day: once per user per
+  // day), so two requests racing can't record it twice.
+  dedupeKey String?  @unique
+  createdAt DateTime @default(now())
+
+  @@index([name, createdAt])
+  @@index([carrierId, createdAt])
+}
