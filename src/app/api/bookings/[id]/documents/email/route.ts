@@ -5,6 +5,7 @@ import { read } from "@/lib/documents/storage";
 import { isEmailConfigured, sendMail } from "@/lib/mail";
 import { formatRoute } from "@/lib/location";
 import type { DocumentType } from "@prisma/client";
+import { track } from "@/lib/analytics";
 
 const VALID_TYPES: DocumentType[] = ["CONTRACT", "CONFIRMATION", "INVOICE"];
 const DOCUMENT_LABEL: Record<DocumentType, string> = {
@@ -85,5 +86,6 @@ export async function POST(
     data: { emailedAt: now, emailedTo: to },
   });
 
+  if (isCarrier) track("document_emailed", { carrierId: ride.carrierId, userId: session.user.id }, { count: ready.length });
   return NextResponse.json({ ok: true, sentTypes: ready.map((d) => d.type) });
 }

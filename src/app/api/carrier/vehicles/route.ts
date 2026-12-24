@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireApiRole } from "@/auth/api";
 import { prisma } from "@/lib/prisma";
 import { vehicleSchema } from "@/lib/validation/vehicle.schema";
+import { track } from "@/lib/analytics";
 
 export async function GET() {
   const { session, error } = await requireApiRole("CARRIER");
@@ -30,5 +31,6 @@ export async function POST(request: Request) {
     data: { ...parsed.data, carrierId: carrier.id },
   });
 
+  track("vehicle_added", { carrierId: carrier.id, userId: session.user.id }, {});
   return NextResponse.json({ vehicle }, { status: 201 });
 }

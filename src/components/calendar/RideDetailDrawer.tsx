@@ -877,6 +877,7 @@ export function RideDetailDrawer({
       {duplicating ? (
         <NewRideModal
           initialValues={duplicateInitialValues}
+          source="duplicate"
           onClose={() => setDuplicating(false)}
           onCreated={() => {
             setDuplicating(false);

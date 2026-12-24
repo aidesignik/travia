@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { assistantEnabled, runAssistant } from "@/lib/assistant/runAssistant";
 import { isValidTimeZone } from "@/lib/assistant/zonedTime";
+import { track } from "@/lib/analytics";
 
 // The in-app chat assistant (see lib/assistant). GET says whether it's
 // available (an ANTHROPIC_API_KEY is set); POST takes the conversation so far
@@ -65,5 +66,10 @@ export async function POST(request: Request) {
     history: parsed.data.messages,
   });
   if (!result) return NextResponse.json({ error: "ASSISTANT_FAILED" }, { status: 502 });
+  const actor = { carrierId: carrier.id, userId: session.user.id };
+  track("assistant_message_sent", actor, {
+    message_number: parsed.data.messages.filter((m) => m.role === "user").length,
+  });
+  if (result.proposal) track("assistant_draft_shown", actor, {});
   return NextResponse.json(result);
 }

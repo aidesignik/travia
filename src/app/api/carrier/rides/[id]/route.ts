@@ -8,6 +8,7 @@ import { suggestPrice } from "@/lib/pricing";
 import { estimateRouteDistance } from "@/lib/tripDistance";
 import { regenerateRideDocuments } from "@/lib/documents/regenerate";
 import { displayRideStatus } from "@/lib/rideStatus";
+import { hoursSince, track } from "@/lib/analytics";
 
 // Editing a ride — the carrier-facing "Edit ride" form is the same one used
 // to create a ride (see quick/route.ts), reused with the current values
@@ -211,5 +212,6 @@ export async function DELETE(
     prisma.ride.delete({ where: { id } }),
   ]);
 
+  track("ride_deleted", { carrierId: carrier.id, userId: session.user.id }, { hours_after_creation: hoursSince(ride.createdAt) });
   return NextResponse.json({ ok: true });
 }

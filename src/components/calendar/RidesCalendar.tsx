@@ -316,7 +316,10 @@ export function RidesCalendar() {
 
   async function handleDrop(resourceId: string) {
     if (!draggingRide) return;
-    const body = grouping === "vehicle" ? { vehicleId: resourceId } : { driverId: resourceId };
+    const body = {
+      ...(grouping === "vehicle" ? { vehicleId: resourceId } : { driverId: resourceId }),
+      via: "calendar_drag",
+    };
     setDraggingRideId(null);
     setDragOverTarget(null);
     // The red highlight while dragging is just a live preview — dropping
@@ -540,6 +543,7 @@ export function RidesCalendar() {
       {cellRideDraft ? (
         <NewRideModal
           initialValues={cellRideDraftInitialValues(cellRideDraft, grouping)}
+          source="calendar"
           onClose={() => setCellRideDraft(null)}
           onCreated={() => {
             setCellRideDraft(null);

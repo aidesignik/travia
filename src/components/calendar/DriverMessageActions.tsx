@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check, Copy, MessageSquareText } from "lucide-react";
 import { messagingLinks, toInternationalDigits } from "@/lib/driverMessage";
 import { BRAND_COLORS } from "@/lib/brandColors";
+import { trackEvent } from "@/lib/trackEvent";
 
 const PILL_CLASS =
   "inline-flex h-8 items-center gap-[6px] rounded-full border border-[var(--border-control)] bg-white px-3 text-[13px] font-medium text-[var(--ink-primary)] transition-colors duration-[.12s] ease-out hover:bg-[var(--bg-subtle)]";
@@ -21,6 +22,7 @@ export function DriverMessageActions({ phone, message }: { phone: string; messag
   const links = messagingLinks(digits, message);
 
   async function copy() {
+    trackEvent("driver_message_sent", { channel: "copy" });
     try {
       await navigator.clipboard.writeText(message);
       setCopied(true);
@@ -38,15 +40,15 @@ export function DriverMessageActions({ phone, message }: { phone: string; messag
         {t("sendLabel")}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className={PILL_CLASS}>
+        <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className={PILL_CLASS} onClick={() => trackEvent("driver_message_sent", { channel: "whatsapp" })}>
           <span className="h-2 w-2 rounded-full" style={{ background: BRAND_COLORS.whatsapp }} aria-hidden="true" />
           WhatsApp
         </a>
-        <a href={links.viber} className={PILL_CLASS}>
+        <a href={links.viber} className={PILL_CLASS} onClick={() => trackEvent("driver_message_sent", { channel: "viber" })}>
           <span className="h-2 w-2 rounded-full" style={{ background: BRAND_COLORS.viber }} aria-hidden="true" />
           Viber
         </a>
-        <a href={links.sms} className={PILL_CLASS}>
+        <a href={links.sms} className={PILL_CLASS} onClick={() => trackEvent("driver_message_sent", { channel: "sms" })}>
           <span className="h-2 w-2 rounded-full bg-[var(--action-bg)]" aria-hidden="true" />
           SMS
         </a>

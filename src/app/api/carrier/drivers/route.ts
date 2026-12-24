@@ -3,6 +3,7 @@ import { requireApiRole } from "@/auth/api";
 import { prisma } from "@/lib/prisma";
 import { driverSchema } from "@/lib/validation/driver.schema";
 import { leastUsedDriverColor } from "@/lib/driverAvatarAssignment";
+import { track } from "@/lib/analytics";
 
 export async function GET() {
   const { session, error } = await requireApiRole("CARRIER");
@@ -41,5 +42,6 @@ export async function POST(request: Request) {
     },
   });
 
+  track("driver_added", { carrierId: carrier.id, userId: session.user.id }, {});
   return NextResponse.json({ driver }, { status: 201 });
 }

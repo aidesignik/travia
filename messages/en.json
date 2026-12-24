@@ -647,7 +647,11 @@
         "notCreated": "Not created yet",
         "date": "Date",
         "noVehicle": "No vehicle yet",
-        "noDriver": "No driver yet"
+        "noDriver": "No driver yet",
+        "feedbackPrompt": "Was this draft right?",
+        "feedbackUp": "Yes, it was right",
+        "feedbackDown": "No, it needed changes",
+        "feedbackThanks": "Thanks — that helps improve the assistant."
       },
       "pin": "Dock to side",
       "unpin": "Undock",
@@ -893,6 +897,61 @@
       "APPROVED": "Approved",
       "REJECTED": "Rejected",
       "SUSPENDED": "Suspended"
+    },
+    "nav": {
+      "carriers": "Carriers",
+      "metrics": "Metrics"
+    },
+    "metrics": {
+      "title": "Product metrics",
+      "subtitle": "Weeks run Monday to Sunday (UTC). With a handful of companies, read the rows, not the percentages.",
+      "trackingSince": "Detailed tracking since {date}.",
+      "trackingNotStarted": "Detailed tracking starts with the first visit after this release; rides, setup and emailed documents include earlier history.",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "thisWeek": "This week",
+      "cards": {
+        "activeCompanies": "Active companies",
+        "activeCompaniesSub": "of {total} approved",
+        "ridesCreated": "Rides created",
+        "ridesCreatedSub": "{assigned} assigned to a vehicle and driver",
+        "doubleBookings": "Double-bookings caught",
+        "doubleBookingsSub": "{overridden, plural, one {# warning overridden} other {# warnings overridden}}",
+        "documentsEmailed": "Documents emailed",
+        "documentsEmailedSub": "{renewed, plural, one {# overdue document renewed} other {# overdue documents renewed}}"
+      },
+      "companiesTitle": "Companies this week",
+      "columns": {
+        "company": "Company",
+        "activeDays": "Active days",
+        "rides": "Rides created",
+        "assigned": "Assigned",
+        "caught": "Double-bookings caught",
+        "messages": "Driver messages",
+        "emailed": "Docs emailed",
+        "renewed": "Overdue docs renewed",
+        "lastActive": "Last active"
+      },
+      "activated": "Activated",
+      "notActivated": "Not activated",
+      "activatedHint": "Within 7 days of joining: a vehicle, a driver and 3+ rides",
+      "joined": "Joined {date}",
+      "never": "—",
+      "trendTitle": "Last 8 weeks",
+      "trendHint": "Rides created · active days, per week. Darker means more rides.",
+      "formTitle": "New ride form",
+      "formCreated": "Created",
+      "formAbandoned": "Abandoned",
+      "formMedian": "Median time to create",
+      "seconds": "{count}s",
+      "assistantTitle": "AI Assistant",
+      "assistantMessages": "Messages",
+      "assistantDrafts": "Drafts shown",
+      "assistantConfirmed": "Confirmed as is",
+      "assistantEdited": "Opened in form",
+      "assistantRating": "Rated right / needed changes",
+      "noCompanies": "No approved companies yet.",
+      "privacy": "Events store IDs and small labels only, never names, addresses or phone numbers."
     }
   },
   "landing": {

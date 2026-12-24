@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { read } from "@/lib/documents/storage";
+import { track } from "@/lib/analytics";
 
 export async function GET(
   _request: Request,
@@ -27,6 +28,7 @@ export async function GET(
   }
 
   const buffer = await read(document.fileUrl);
+  if (isCarrier) track("document_downloaded", { carrierId: ride.carrierId, userId: session.user.id }, { type: document.type });
   return new NextResponse(new Uint8Array(buffer), {
     headers: {
       "Content-Type": "application/pdf",

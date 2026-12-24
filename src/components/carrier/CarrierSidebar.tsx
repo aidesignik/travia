@@ -21,6 +21,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { AssistantIcon } from "@/components/carrier/assistant/AssistantIcon";
 import { useShortcutLabel } from "@/lib/useShortcutLabel";
 import { toggleAssistant, useAssistantOpen } from "@/components/carrier/assistant/assistantDock";
+import { trackEvent } from "@/lib/trackEvent";
 
 const ICON_SIZE_CLASS = "h-[17px] w-[17px] shrink-0";
 const INACTIVE_COLOR = "var(--ink-eyebrow)";
@@ -240,6 +241,12 @@ export function CarrierSidebar({
                 <Link
                   key={item.id}
                   href={item.href}
+                  onClick={() =>
+                    trackEvent("attention_item_opened", {
+                      entity: item.href.includes("/fleet") ? "vehicle" : "driver",
+                      status: item.status,
+                    })
+                  }
                   className="flex flex-col rounded-control px-[10px] py-[6px] transition-colors duration-[.12s] ease-out hover:bg-[var(--bg-nav-active)]"
                 >
                   <span className="flex min-w-0 items-center gap-3">

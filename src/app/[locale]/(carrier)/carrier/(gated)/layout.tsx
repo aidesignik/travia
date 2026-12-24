@@ -10,6 +10,7 @@ import { CarrierSidebar } from "@/components/carrier/CarrierSidebar";
 import { TopBar } from "@/components/carrier/TopBar";
 import { AssistantWindow } from "@/components/carrier/assistant/AssistantWindow";
 import { vehicleExpiringItems, driverExpiringItems, sortExpiringItems, expiredDocMessageKey } from "@/lib/expiryStatus";
+import { trackActiveDay } from "@/lib/analytics";
 
 const DOC_LABEL_KEY = {
   registration: "carrier.docChip.registration",
@@ -60,6 +61,8 @@ export default async function CarrierGatedLayout({
   }
 
   const carrierId = session.user.carrierId;
+  // Opening (or reloading) the app counts the user as active today.
+  trackActiveDay({ userId: session.user.id, carrierId });
   const tDoc = await getTranslations();
   const [requestCount, bookingCount, vehicles, drivers] = await Promise.all([
     prisma.ride.count({ where: { carrierId: null, status: "PENDING" } }),

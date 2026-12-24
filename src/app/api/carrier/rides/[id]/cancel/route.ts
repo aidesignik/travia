@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireApiRole } from "@/auth/api";
 import { prisma } from "@/lib/prisma";
 import { displayRideStatus } from "@/lib/rideStatus";
+import { hoursSince, track } from "@/lib/analytics";
 
 export async function POST(
   _request: Request,
@@ -27,5 +28,6 @@ export async function POST(
   }
 
   const updated = await prisma.ride.update({ where: { id }, data: { status: "CANCELLED" } });
+  track("ride_cancelled", { carrierId: carrier.id, userId: session.user.id }, { hours_after_creation: hoursSince(ride.createdAt) });
   return NextResponse.json({ ride: updated });
 }

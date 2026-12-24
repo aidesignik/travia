@@ -25,6 +25,8 @@ import { formatShortDateTime } from "@/lib/rideDateFormat";
 import type { CityLocation } from "@/lib/location";
 import type { CalendarDriver, CalendarVehicle } from "./types";
 import { Button } from "@/components/ui/Button";
+import { trackEvent } from "@/lib/trackEvent";
+import type { RideSource } from "@/lib/analyticsEvents";
 
 const DEPARTURE_JUMP_DEBOUNCE_MS = 400;
 const DISTANCE_CALC_DEBOUNCE_MS = 900;
@@ -184,6 +186,7 @@ export function NewRideModal({
   onDepartureDateChange,
   initialValues,
   editValues,
+  source = "form",
 }: {
   onClose: () => void;
   onCreated: () => void;
@@ -199,6 +202,9 @@ export function NewRideModal({
   // form, fully prefilled from the ride's current state, PATCHes it instead
   // of creating a new one, and swaps the submit button/title accordingly.
   editValues?: NewRideEditValues;
+  // Analytics only: how this form was opened (see lib/analyticsEvents) —
+  // sent with the new ride and with the form's created/abandoned event.
+  source?: RideSource;
 }) {
   const t = useTranslations();
   const tn = useTranslations("carrier.newRide");
@@ -209,6 +215,25 @@ export function NewRideModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitAttempted, setSubmitAttempted] = useState(false);
+  // Analytics: how long the form was open and whether it ended in a new
+  // ride — a creation's speed, and where people give up. Edits aren't
+  // counted (they're not "creating a ride").
+  const openedAt = useRef<number | null>(null);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
+  function trackFormOutcome(outcome: "created" | "abandoned") {
+    if (editValues || openedAt.current === null) return;
+    trackEvent("new_ride_form", {
+      outcome,
+      seconds_open: Math.round((Date.now() - openedAt.current) / 1000),
+      source,
+    });
+  }
+  function close() {
+    trackFormOutcome("abandoned");
+    onClose();
+  }
   // Whether form.price (above) already has VAT in it — toggled by the
   // carrier. Defaults to excl. for a new ride (how carriers usually quote);
   // when editing, Ride.price is always stored VAT-inclusive (see finalPrice
@@ -479,6 +504,7 @@ export function NewRideModal({
           vehicleId: form.vehicleId || undefined,
           driverId: form.driverId || undefined,
           price: finalPrice ?? undefined,
+          source,
         };
     const { response: res, declinedAvailability } = await fetchWithAvailabilityConfirm(
       editValues ? `/api/carrier/rides/${editValues.rideId}` : "/api/carrier/rides/quick",
@@ -508,6 +534,7 @@ export function NewRideModal({
       return;
     }
 
+    trackFormOutcome("created");
     onCreated();
   }
 
@@ -558,12 +585,12 @@ export function NewRideModal({
 
   return (
     <>
-    <SidePanel onClose={onClose} label={panelTitle}>
+    <SidePanel onClose={close} label={panelTitle}>
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-[var(--border-hairline)] py-0 pl-6 pr-5">
         <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--ink-primary)]">{panelTitle}</h2>
         <button
           type="button"
-          onClick={onClose}
+          onClick={close}
           aria-label={t("common.close")}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-[var(--ink-muted)] transition-colors duration-[.12s] ease-out hover:bg-[var(--border-soft)]"
         >
@@ -894,7 +921,7 @@ export function NewRideModal({
               </>
             ) : null}
           </div>
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={close}>
             {tn("otkazi")}
           </Button>
           <Button type="submit" disabled={loading}>
